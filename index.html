@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รายงานสินค้าประจำวัน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f2a22;--mute:#6b7468;--line:#e8e3cf;--paper:#fbf7e8;--card:#fff;--acc:#006b3e;--acc-d:#004d2c;--acc-l:#e3f1e8;--gold:#f6bf1d;--cream:#fae8a3;--warn:#a85a00;--warn-bg:#fff4e0;--ok:#1b7f55;--ok-bg:#e6f5ee;--bad:#b42330;--bad-bg:#fdecee;--r:12px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Sarabun,"Noto Sans Thai",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hdr{background:var(--card);border-top:4px solid var(--gold);border-bottom:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.hdr .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px}
+h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{font-size:13px;color:var(--mute);margin:0}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-right:4px}
+.sync i{width:8px;height:8px;border-radius:50%;background:#aab3bf}
+.sync[data-s=saved] i{background:var(--ok)}.sync[data-s=syncing] i{background:#e0a100}.sync[data-s=error] i{background:var(--bad)}
+.sync[data-s=error]{color:var(--bad)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;font-size:14px;font-weight:500;transition:background .15s}
+.btn:hover{background:#f6f1dc}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.pri:hover{background:var(--acc-d)}
+.btn.danger{color:var(--bad)}.btn.danger:hover{background:var(--bad-bg)}
+.btn.sm{padding:4px 9px;font-size:13px}
+.date{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:4px 6px 4px 10px;background:var(--card)}
+.date input{border:0;background:none;font-size:14px;font-weight:500}
+.date b{background:var(--cream);color:#4a3a05;border-radius:6px;padding:2px 8px;font-size:13px}
+main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding-top:18px;padding-bottom:40px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.pad{padding:14px 16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#f1ebd2;border-radius:12px}
+.seg button{border:0;background:none;border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--mute);border-radius:8px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(60,50,10,.15)}
+.seg small{font-size:13px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true] small{color:var(--acc)}
+.prog{height:6px;border-radius:99px;background:#f1ebd2;overflow:hidden;margin-top:10px}
+.prog div{height:100%;width:0;background:var(--acc);transition:width .25s}
+label.t{display:block;font-weight:600;margin-bottom:6px}
+.hint{font-size:13px;color:var(--mute)}
+textarea.in,input.in{width:100%;border:1px solid #d8d3bc;border-radius:8px;padding:8px 11px;background:#fff}
+textarea.in{resize:vertical}
+.in:focus{border-color:var(--acc);outline:2px solid var(--acc-l)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.bar .in{max-width:340px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;user-select:none}
+.sw input{width:16px;height:16px;accent-color:var(--acc)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 11px;font-size:13px;font-weight:500}
+.chip i{width:8px;height:8px;border-radius:50%}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.lh{display:flex;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600}
+.gh{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:#fbf8ea;border-bottom:1px solid var(--line);border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute)}
+.gh span{display:flex;align-items:center;gap:8px}.gh i{width:9px;height:9px;border-radius:50%}
+.row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"n name st" "inp inp inp";gap:6px 10px;align-items:center;padding:10px 16px;border-bottom:1px solid #f0ebd9;border-left:3px solid transparent}
+.row.has{background:#fff8e1}
+.row .n{grid-area:n;color:#a3a58f;font-size:13px;text-align:right}
+.row .nm{grid-area:name;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .st{grid-area:st}
+.row .wr{grid-area:inp;position:relative}
+.wr input{padding-right:30px}
+.wr button{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:#a3a58f;width:26px;height:26px;border-radius:6px}
+.wr button:hover{color:var(--bad);background:var(--bad-bg)}
+.pill{font-size:12.5px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--ok-bg);color:var(--ok)}
+.pill.has{background:var(--warn-bg);color:var(--warn)}
+.empty{padding:36px 16px;text-align:center;color:var(--mute)}
+aside{position:sticky;top:14px}
+.ph{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.ph span{font-size:13px;font-weight:500;color:var(--mute)}
+.chat{background:#e6efdc;padding:14px;border-radius:0 0 var(--r) var(--r)}
+.chat textarea{width:100%;height:min(52vh,460px);border:0;border-radius:4px 14px 14px 14px;padding:12px 14px;background:#fff;font-size:13.5px;line-height:1.6;resize:vertical}
+.actions{display:flex;gap:8px;padding:12px 14px 0}
+.actions .pri{flex:1;padding:10px}
+.card.pv{overflow:hidden}
+.ov{position:fixed;inset:0;background:rgba(20,30,45,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.ov.open{display:flex}
+.dlg{background:#fff;border-radius:var(--r);width:100%;max-width:480px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.dlg h3{margin:0;font-size:17px}
+.dh,.df{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dh{border-bottom:1px solid var(--line)}.df{border-top:1px solid var(--line);background:#fcfaf0}
+.db{padding:16px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.mrow{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #f0ebd9}
+.mrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .n{flex:none;width:24px;color:#a3a58f;font-size:13px}
+.mrow button:disabled{opacity:.3;cursor:default}
+@media(min-width:720px){.row{grid-template-columns:26px 200px minmax(0,1fr) 92px;grid-template-areas:"n name inp st"}.row .st{text-align:right}}
+@media(max-width:959px){
+main.wrap{grid-template-columns:1fr}aside{position:static}body{padding-bottom:76px}
+.actions{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;z-index:20}
+.chat textarea{height:300px}}
+input.note::placeholder,#oosIn::placeholder,textarea.note::placeholder{font-size:13px;color:#a3a58f}
+.wr textarea{display:block;padding-right:30px;resize:none;overflow:hidden;line-height:1.45;min-height:38px}
+.wr button{top:5px;transform:none}
+.row{align-items:start}
+.row .n,.row .nm,.row .st{margin-top:7px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:46px;height:46px;border-radius:50%;flex:none;display:block}
+.card{box-shadow:0 1px 2px rgba(60,50,10,.05),0 6px 18px rgba(60,50,10,.04)}
+.btn,.seg button,.chip{transition:background .15s,color .15s,box-shadow .15s,transform .05s}
+.btn:active,.seg button:active{transform:translateY(1px)}
+.row:hover{background:#fdfbf3}.row.has:hover{background:#fff4cf}
+.chat{position:relative;display:flex;gap:10px;align-items:flex-start}
+.chat::before{content:"";position:absolute;left:49px;top:20px;border:7px solid transparent;border-left:0;border-right-color:#fff}
+.chat .av{width:32px;height:32px;border-radius:50%;flex:none;margin-top:2px;box-shadow:0 0 0 2px #fff}
+.chat textarea{flex:1;min-width:0;width:auto;box-shadow:0 1px 2px rgba(40,50,30,.15)}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="wrap">
+  <div class="brand"><img class="logo" alt="Jones' Salad" width="46" height="46" src="data:image/webp;base64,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"><div><h1>รายงานสินค้าประจำวัน</h1><p class="sub">กรอกรายการสินค้าขาด แล้วคัดลอกข้อความส่งเข้ากลุ่ม LINE</p></div></div>
+  <div class="tools">
+    <span class="sync" id="sync" data-s="offline"><i></i><span id="syncText">กำลังเชื่อมต่อ</span></span>
+    <button class="btn sm" id="reloadBtn" title="ดึงข้อมูลล่าสุดจาก Google Sheets">ซิงก์ใหม่</button>
+    <label class="date"><input type="date" id="dateIn" aria-label="วันที่รายงาน"><b id="dateBadge">-</b></label>
+    <button class="btn" id="branchBtn">จัดการสาขา</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+<div class="col">
+  <div class="card pad">
+    <div class="seg" role="group" aria-label="เลือกรอบ">
+      <button id="tabM" aria-pressed="true" onclick="switchRound('morning')"><span>รอบเช้า</span><small id="bdM"></small></button>
+      <button id="tabA" aria-pressed="false" onclick="switchRound('afternoon')"><span>รอบบ่าย</span><small id="bdA"></small></button>
+    </div>
+    <div class="prog" aria-hidden="true"><div id="progBar"></div></div>
+  </div>
+
+  <div class="card pad">
+    <label class="t" for="oosIn">สินค้าหมดคลัง</label>
+    <textarea class="in" id="oosIn" rows="2" placeholder="เช่น อกไก่ลุงโจนส์ (หมด), ขวดบีบซอส 12 oz. (หมด)"></textarea>
+    <p class="hint" style="margin:6px 0 0">คั่นแต่ละรายการด้วยจุลภาค ( , ) ข้อความแสดงตามที่พิมพ์ ไม่เติม (หมด) ให้ ถ้าเว้นว่างจะแสดง "ไม่มี"<br>จ่ายได้บางสาขา ให้เขียนในวงเล็บ ใส่จุลภาคในวงเล็บได้เลย ไม่แยกรายการ เช่น ผักชีฝรั่ง (จ่ายแค่ ศิริราช, ทรู, บองมาร์เช่)</p>
+  </div>
+
+  <div class="card pad">
+    <div class="bar">
+      <div style="position:relative;flex:1;min-width:200px;max-width:340px">
+        <input class="in" id="searchIn" placeholder="ค้นหาชื่อสาขา" style="padding-right:30px">
+        <button class="btn sm" id="clearSearch" style="display:none;position:absolute;right:4px;top:4px;border:0" aria-label="ล้างคำค้นหา">✕</button>
+      </div>
+      <button class="btn danger sm" id="clearRoundBtn">ล้างข้อมูลรอบนี้</button>
+    </div>
+    <div class="bar" style="margin-top:12px">
+      <label class="sw"><input type="checkbox" id="onlyAlert"> แสดงเฉพาะสาขาที่มีรายการ</label>
+      <span class="hint" id="stats"></span>
+      
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="card" style="overflow:hidden">
+    <div class="lh"><span id="listTitle">สาขา — รอบเช้า</span><span class="hint" style="font-weight:400">พิมพ์ชื่อเฉยๆ = เติม (หมด) · ปิดด้วย ) = คงข้อความเดิม</span></div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<aside>
+  <div class="card pv">
+    <div class="ph">ข้อความที่จะส่ง LINE<span id="pvTag">รอบเช้า</span></div>
+    <div class="chat"><img class="av" id="av" alt=""><textarea id="pv" readonly aria-label="ตัวอย่างข้อความรายงาน"></textarea></div>
+    <div class="actions" style="padding-bottom:14px">
+      <button class="btn pri" id="copyBtn">คัดลอกรายงาน</button>
+      <button class="btn" id="selBtn">เลือกทั้งหมด</button>
+    </div>
+  </div>
+</aside>
+</main>
+
+<div class="ov" id="branchOv"><div class="dlg">
+  <div class="dh"><h3>จัดการรายชื่อสาขา</h3><button class="btn sm" onclick="closeBranch()">✕</button></div>
+  <div class="db">
+    <div class="seg"><button id="mTabM" aria-pressed="true" onclick="modalRound('morning')">สาขารอบเช้า</button><button id="mTabA" aria-pressed="false" onclick="modalRound('afternoon')">สาขารอบบ่าย</button></div>
+    <form id="addForm" style="display:flex;gap:8px"><input class="in" id="newName" placeholder="ชื่อสาขาใหม่"><button class="btn pri" type="submit">เพิ่ม</button></form>
+    <div id="mList" class="card" style="max-height:290px;overflow:auto"></div>
+  </div>
+  <div class="df"><button class="btn danger sm" id="resetBtn">คืนค่าเริ่มต้น</button><button class="btn pri" onclick="closeBranch()">เสร็จสิ้น</button></div>
+</div></div>
+
+<div class="ov" id="confOv"><div class="dlg" style="max-width:400px">
+  <div class="db"><h3 id="confT"></h3><p id="confM" style="margin:0;color:var(--mute)"></p></div>
+  <div class="df"><button class="btn" id="confNo">ยกเลิก</button><button class="btn pri" id="confYes" style="background:var(--bad);border-color:var(--bad)">ยืนยัน</button></div>
+</div></div>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbyMudnibmFihqWcsyWVUqVxDFsQfA_yl7gnpDmzWNvd0NznzXnTn8CQ9aAQRiGDUWQNeA/exec';
+const KEY='line_daily_stock_report_v1';
+const $=id=>document.getElementById(id);
+let applying=false,saveTimer=null;
+
+// ---------- Cloud sync (ลอจิกเดิม) ----------
+const apiOk=()=>typeof API==='string'&&API.startsWith('https://script.google.com/')&&API.endsWith('/exec');
+function setSync(s,t){const e=$('sync');e.dataset.s=s;$('syncText').textContent=t}
+async function loadCloud(){
+  if(!apiOk()){setSync('offline','ลิงก์ชีตไม่ถูกต้อง');return}
+  setSync('syncing','กำลังดึงข้อมูล');
+  try{
+    const r=await fetch(`${API}?action=load&t=${Date.now()}`,{redirect:'follow',cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=JSON.parse(await r.text());
+    if(j&&j.ok&&j.data&&typeof j.data==='object'&&Object.keys(j.data).length){applyExternal(j.data);setSync('saved','ซิงก์แล้ว')}
+    else await pushCloud(cloneState());
+  }catch(e){console.error(e);setSync('error','เชื่อมต่อชีตไม่ได้')}
+}
+async function pushCloud(snap){
+  if(applying)return;
+  if(!apiOk()){setSync('offline','ลิงก์ชีตไม่ถูกต้อง');return}
+  setSync('syncing','กำลังบันทึก');
+  try{
+    const r=await fetch(API,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(snap)});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=JSON.parse(await r.text());
+    if(j&&j.ok)setSync('saved','บันทึกแล้ว');else throw new Error((j&&j.error)||'บันทึกไม่สำเร็จ');
+  }catch(e){console.error(e);setSync('error','บันทึกลงชีตไม่ได้')}
+}
+function syncCloud(snap){if(applying)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>pushCloud(snap),400)}
+
+// ---------- ข้อมูลเริ่มต้น ----------
+const DEFAULT_BRANCHES={
+morning:['เซ็นทรัล ชลบุรี','เซ็นทรัล ระยอง','เดอะมอลล์ บางแค','ซีคอน บางแค','เซ็นทรัล พระราม 2','ซีคอน สแควร์','เดอะกลาส บางนา','เทอร์มินอล 21 อโศก','เอ็มควอเทียร์','ศูนย์สิริกิติ์','สีลมคอมเพล็กซ์','ศาลาแดง','รพ. จุฬาลงกรณ์','ฟิวเจอร์พาร์ค รังสิต','เซ็นทรัล ลาดพร้าว','วิลล่า อารีย์','ยูเนี่ยน มอลล์','เซ็นทรัล อีสต์วิลล์','เทอร์มินอล 21 พระราม 3','เดอะมอลล์ ท่าพระ','ประชาอุทิศ','เซ็นทรัล พระราม 3','เซ็นทรัล เวิลด์','ออลซีซั่นส์เพลส','เซ็นทรัล อยุธยา','โรบินสัน สระบุรี','หัวหมาก เซ็นเตอร์','ร่มเกล้า','กรุงเทพกรีฑา','เทพรักษ์ สายไหม','วัชรพล','แจส คู้บอน'],
+afternoon:['ชาน อเวนิว','เซ็นทรัล แจ้งวัฒนะ','โรบินสัน ศรีสมาน','ทรู ดิจิตอลพาร์ค','บางจาก สุขุมวิท 62','เกตเวย์ เอกมัย','รพ. ศิริราช','เซ็นทรัล ปิ่นเกล้า','รพ. พระราม 9','เซ็นทรัล พระราม 9','เอสพลานาด','ดิ เอ็มไพร์','สมุนตุ๋น ดิ เอ็มไพร์','สามย่าน มิตรทาวน์','เซ็นจูรี่','อราวน์','ดุสิต','เรส แอเรีย','ตลาดต้นสัก','เซ็นทรัล นอร์ธวิลล์','วงศ์สว่าง','เกตเวย์ บางซื่อ','บอง มาร์เช่','เซ็นทรัล เวสต์เกต','นอร์ธ ราชพฤกษ์','สุขาภิบาล 2','สมิติเวช ศรีนครินทร์','รพ. กรุงเทพ','เดอะโฟร์ท','ศูนย์การแพทย์กาญจนาภิเษก','ธนบุรี']};
+
+// [id, label, สีจุด, จำนวนสาขาต่อรอบ] — ไล่ตามลำดับสาขาเริ่มต้นเหมือนเดิม
+const C=['#0284c7','#ca8a04','#db2777','#16a34a','#ea580c','#0891b2','#f97316','#b45309','#9333ea','#059669','#e11d48','#0d9488'];
+const ROUTE_DEF={
+morning:[['ระยอง-ชลบุรี',2],['รอบ 1',3],['รอบ 2',2],['รอบ 3',3],['รอบ 4',3],['รอบ 5',3],['รอบ 6',2],['ซัพฯ รอบ 1',3],['ซัพฯ รอบ 2',3],['ซัพฯ รอบ 3',2],['ซัพฯ รอบ 4',3],['ซัพฯ รอบ 5',3]],
+afternoon:[['รอบ 1',3],['รอบ 2',3],['รอบ 3',2],['รอบ 4',3],['รอบ 5',3],['รอบ 6',3],['ซัพฯ รอบ 1',3],['ซัพฯ รอบ 2',3],['ซัพฯ รอบ 3',2],['ซัพฯ รอบ 4',3],['ซัพฯ รอบ 5',3]]};
+const SUB_ROUTES={},ROUTE_OF={};
+for(const k of ['morning','afternoon']){
+  let i=0;ROUTE_OF[k]={};
+  SUB_ROUTES[k]=ROUTE_DEF[k].map(([label,n],x)=>{
+    const r={id:k[0]+'_'+x,label,color:C[x%C.length],branches:DEFAULT_BRANCHES[k].slice(i,i+n)};
+    r.branches.forEach(b=>ROUTE_OF[k][b]=r);i+=n;return r;
+  });
+}
+
+// ---------- ฟังก์ชันช่วย ----------
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function thaiShort(iso){
+  const p=String(iso||'').split('-');if(p.length!==3)return '-';
+  const y=+p[0],m=+p[1],d=+p[2];if([y,m,d].some(isNaN))return '-';
+  return `${d}/${m}/${String((y+543)%100).padStart(2,'0')}`;
+}
+// แยกรายการด้วยจุลภาค แต่ไม่แยกจุลภาคที่อยู่ในวงเล็บ เช่น ผักชีฝรั่ง (จ่ายแค่ ศิริราช, ทรู, บองมาร์เช่)
+function splitItems(t){
+  if(typeof t!=='string')return [];
+  const out=[];let cur='',d=0;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(c==='('&&t.indexOf(')',i)!==-1)d++;
+    else if(c===')'&&d>0)d--;
+    if(c===','&&d===0){out.push(cur);cur=''}else cur+=c;
+  }
+  out.push(cur);
+  return out.map(x=>x.trim()).filter(Boolean);
+}
+const fmtItem=t=>{t=String(t||'').trim();return !t?'':t.endsWith(')')?t:`${t} (หมด)`};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+let S={activeRound:'morning',dateISO:todayISO(),
+  branches:{morning:[...DEFAULT_BRANCHES.morning],afternoon:[...DEFAULT_BRANCHES.afternoon]},
+  data:{morning:{outOfStock:'',notes:{}},afternoon:{outOfStock:'',notes:{}}}};
+let query='',onlyAlert=false,subRoute='all',modalR='morning',copyT=null;
+
+function reportText(){
+  const k=S.activeRound,d=S.data[k]||{outOfStock:'',notes:{}},oos=splitItems(d.outOfStock);
+  const L=['📦 รายงานสินค้าประจำวัน',`📅 วันที่ ${thaiShort(S.dateISO)}`,`🕒 ${k==='morning'?'รอบเช้า':'รอบบ่าย'}`,'-------------------------','🚨 สินค้าหมดคลัง'];
+  if(!oos.length)L.push('- ไม่มี');else oos.forEach(i=>L.push(`- ${i}`));
+  L.push('-------------------------');
+  (S.branches[k]||[]).forEach(b=>{
+    L.push(`📍 ${b}`);const it=splitItems(d.notes?d.notes[b]:'');
+    if(!it.length)L.push('✅ สินค้าครบ');else it.forEach(i=>L.push(`- ${fmtItem(i)}`));
+    L.push('');
+  });
+  return L.join('\n').trimEnd();
+}
+
+// ---------- บันทึก/โหลด ----------
+function cloneState(){
+  const c=k=>({outOfStock:S.data[k].outOfStock||'',notes:{...(S.data[k].notes||{})}});
+  return {activeRound:S.activeRound,dateISO:S.dateISO,
+    branches:{morning:[...S.branches.morning],afternoon:[...S.branches.afternoon]},
+    data:{morning:c('morning'),afternoon:c('afternoon')}};
+}
+function save(){
+  const s=cloneState();
+  try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){console.error(e)}
+  syncCloud(s);
+}
+function adopt(p){
+  S.activeRound=p.activeRound==='afternoon'?'afternoon':'morning';
+  if(p.dateISO)S.dateISO=p.dateISO;
+  if(p.branches&&Array.isArray(p.branches.morning)&&Array.isArray(p.branches.afternoon)){
+    S.branches={morning:p.branches.morning.length?[...p.branches.morning]:[...DEFAULT_BRANCHES.morning],
+      afternoon:p.branches.afternoon.length?[...p.branches.afternoon]:[...DEFAULT_BRANCHES.afternoon]};
+  }
+  if(p.data&&p.data.morning&&p.data.afternoon){
+    const c=k=>({outOfStock:p.data[k].outOfStock||'',notes:{...(p.data[k].notes||{})}});
+    S.data={morning:c('morning'),afternoon:c('afternoon')};
+  }
+}
+function loadLocal(){try{const v=localStorage.getItem(KEY);if(v){const p=JSON.parse(v);if(p&&typeof p==='object')adopt(p)}}catch(e){console.error(e)}}
+function applyExternal(p){
+  if(!p||typeof p!=='object')return;
+  applying=true;
+  try{adopt(p);try{localStorage.setItem(KEY,JSON.stringify(cloneState()))}catch(e){}renderAll()}finally{applying=false}
+}
+
+// ---------- แสดงผล ----------
+function counts(k){
+  const n=S.data[k].notes||{},b=S.branches[k]||[];
+  return {total:b.length,alert:b.filter(x=>splitItems(n[x]).length).length};
+}
+function renderAll(){
+  $('dateIn').value=S.dateISO;$('dateBadge').textContent=thaiShort(S.dateISO);
+  renderTabs();$('oosIn').value=S.data[S.activeRound].outOfStock||'';renderList();renderPreview();
+}
+function renderTabs(){
+  const m=S.activeRound==='morning',cm=counts('morning'),ca=counts('afternoon'),c=counts(S.activeRound);
+  $('bdM').textContent=`${cm.alert}/${cm.total} มีรายการ`;$('bdA').textContent=`${ca.alert}/${ca.total} มีรายการ`;
+  $('tabM').setAttribute('aria-pressed',m);$('tabA').setAttribute('aria-pressed',!m);
+  $('listTitle').textContent=`สาขา — ${m?'รอบเช้า':'รอบบ่าย'}`;$('pvTag').textContent=m?'รอบเช้า':'รอบบ่าย';
+  $('progBar').style.width=c.total?`${(c.total-c.alert)/c.total*100}%`:'0';
+  $('stats').textContent=`ทั้งหมด ${c.total} สาขา · ครบ ${c.total-c.alert} · มีรายการ ${c.alert}`;
+  renderChips();
+}
+function renderChips(){
+  const box=$('chips'),rs=SUB_ROUTES[S.activeRound]||[];box.innerHTML='';
+  const mk=(label,id,color)=>{
+    const b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed',subRoute===id);
+    b.innerHTML=(color?`<i style="background:${color}"></i>`:'')+esc(label);
+    b.onclick=()=>{subRoute=id;renderChips();renderList()};box.appendChild(b);
+  };
+  mk('ทุกรอบจัดส่ง','all');rs.forEach(r=>mk(r.label,r.id,r.color));
+}
+function pillState(el,n){el.className='pill'+(n?' has':'');el.textContent=n?`${n} รายการ`:'ครบ'}
+function renderList(){
+  const k=S.activeRound,notes=S.data[k].notes||{},box=$('list'),kw=query.trim().toLowerCase();
+  const rows=(S.branches[k]||[]).map((name,i)=>({name,i,route:ROUTE_OF[k][name]||null})).filter(({name,route})=>{
+    return (!kw||name.toLowerCase().includes(kw))&&(!onlyAlert||splitItems(notes[name]).length)&&(subRoute==='all'||(route&&route.id===subRoute));
+  });
+  if(!rows.length){box.innerHTML='<div class="empty">ไม่พบสาขาที่ตรงกับเงื่อนไข</div>';return}
+  box.innerHTML='';let last=null;
+  rows.forEach(({name,i,route})=>{
+    if(route&&route.id!==last){
+      last=route.id;const g=document.createElement('div');g.className='gh';
+      g.innerHTML=`<span><i style="background:${route.color}"></i>${esc(route.label)}</span><span>${route.branches.length} สาขา</span>`;box.appendChild(g);
+    }
+    const val=notes[name]||'',n0=splitItems(val).length;
+    const row=document.createElement('div');row.className='row'+(n0?' has':'');
+    if(route)row.style.borderLeftColor=route.color;
+    row.innerHTML=`<span class="n">${i+1}</span><span class="nm" title="${esc(name)}">${esc(name)}</span><span class="st"></span><div class="wr"></div>`;
+    const st=row.querySelector('.st'),wr=row.querySelector('.wr');pillState(st,n0);
+    const inp=document.createElement('textarea');inp.rows=1;inp.className='in note';inp.value=val;
+    inp.placeholder='ว่าง = สินค้าครบ · เช่น ไข่ต้ม, ผ้าเช็ดจานเขียว (จ่าย 6 ผืน)';inp.setAttribute('aria-label','รายการของ '+name);
+    const x=document.createElement('button');x.type='button';x.textContent='✕';x.title='ล้างสาขานี้';x.setAttribute('aria-label','ล้างสาขานี้');x.style.display=val?'':'none';
+    inp.addEventListener('input',e=>{
+      if(/\n/.test(e.target.value))e.target.value=e.target.value.replace(/\s*\n+\s*/g,' ');
+      const v=e.target.value;grow(inp);S.data[k].notes[name]=v;save();
+      const n=splitItems(v).length;row.classList.toggle('has',!!n);pillState(st,n);x.style.display=v?'':'none';
+      renderTabs();renderPreview();
+    });
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='Enter'){e.preventDefault();const all=[...box.querySelectorAll('textarea.note')];const nx=all[all.indexOf(inp)+1];if(nx)nx.focus()}
+    });
+    x.onclick=()=>{delete S.data[k].notes[name];save();renderList();renderTabs();renderPreview()};
+    wr.append(inp,x);box.appendChild(row);grow(inp);
+  });
+}
+function grow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
+function growAll(){document.querySelectorAll('#list textarea.note').forEach(grow)}
+window.addEventListener('resize',growAll);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(growAll);
+function renderPreview(){$('pv').value=reportText()}
+
+function switchRound(k){S.activeRound=k;subRoute='all';save();renderAll()}
+
+// ---------- คัดลอก ----------
+function flashCopy(t){
+  const b=$('copyBtn');b.textContent=t;clearTimeout(copyT);copyT=setTimeout(()=>b.textContent='คัดลอกรายงาน',2500);
+}
+function copyReport(){
+  const p=$('pv');p.focus();p.select();p.setSelectionRange(0,p.value.length);
+  try{if(document.execCommand('copy')){flashCopy('คัดลอกแล้ว');return}}catch(e){}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(p.value).then(()=>flashCopy('คัดลอกแล้ว')).catch(()=>flashCopy('กด Ctrl+C เพื่อคัดลอก'));
+  }
+}
+
+// ---------- กล่องยืนยัน / จัดการสาขา ----------
+function confirmBox(title,msg,fn){
+  $('confT').textContent=title;$('confM').textContent=msg;const o=$('confOv');
+  const close=()=>o.classList.remove('open');
+  $('confNo').onclick=close;$('confYes').onclick=()=>{close();fn()};o.classList.add('open');
+}
+function openBranch(){modalR=S.activeRound;renderModal();$('branchOv').classList.add('open')}
+function closeBranch(){$('branchOv').classList.remove('open');renderAll()}
+function modalRound(k){modalR=k;renderModal()}
+function renderModal(){
+  const m=modalR==='morning';
+  $('mTabM').setAttribute('aria-pressed',m);$('mTabA').setAttribute('aria-pressed',!m);
+  const box=$('mList'),arr=S.branches[modalR]||[];
+  if(!arr.length){box.innerHTML='<div class="empty">ยังไม่มีสาขาในรอบนี้</div>';return}
+  box.innerHTML='';
+  arr.forEach((name,i)=>{
+    const r=document.createElement('div');r.className='mrow';
+    r.innerHTML=`<span class="n">${i+1}</span><span>${esc(name)}</span>`;
+    const mkb=(t,fn,dis,cls)=>{const b=document.createElement('button');b.type='button';b.className='btn sm '+(cls||'');b.textContent=t;b.disabled=!!dis;b.onclick=fn;return b};
+    r.append(
+      mkb('↑',()=>{[arr[i-1],arr[i]]=[arr[i],arr[i-1]];save();renderModal()},i===0),
+      mkb('↓',()=>{[arr[i+1],arr[i]]=[arr[i],arr[i+1]];save();renderModal()},i===arr.length-1),
+      mkb('ลบ',()=>{arr.splice(i,1);delete S.data[modalR].notes[name];save();renderModal()},false,'danger'));
+    box.appendChild(r);
+  });
+}
+
+// ---------- เริ่มทำงาน ----------
+window.addEventListener('DOMContentLoaded',()=>{
+  loadLocal();renderAll();loadCloud();
+  $('av').src=document.querySelector('.logo').src;
+  $('reloadBtn').onclick=loadCloud;
+  $('dateIn').addEventListener('change',e=>{S.dateISO=e.target.value||todayISO();save();$('dateBadge').textContent=thaiShort(S.dateISO);renderPreview()});
+  $('oosIn').addEventListener('input',e=>{S.data[S.activeRound].outOfStock=e.target.value;save();renderPreview()});
+  const si=$('searchIn'),cs=$('clearSearch');
+  si.addEventListener('input',e=>{query=e.target.value;cs.style.display=query?'':'none';renderList()});
+  cs.onclick=()=>{query='';si.value='';cs.style.display='none';renderList()};
+  $('onlyAlert').addEventListener('change',e=>{onlyAlert=e.target.checked;renderList()});
+  $('clearRoundBtn').onclick=()=>{
+    const t=S.activeRound==='morning'?'รอบเช้า':'รอบบ่าย';
+    confirmBox(`ล้างข้อมูล${t}`,`ล้างรายการสินค้าหมดคลังและหมายเหตุทุกสาขาของ${t} เพื่อเริ่มรอบใหม่ใช่หรือไม่?`,()=>{
+      S.data[S.activeRound]={outOfStock:'',notes:{}};save();renderAll();
+    });
+  };
+  $('copyBtn').onclick=copyReport;
+  $('selBtn').onclick=()=>{const p=$('pv');p.focus();p.select();p.setSelectionRange(0,p.value.length)};
+  $('branchBtn').onclick=openBranch;
+  $('addForm').addEventListener('submit',e=>{
+    e.preventDefault();const i=$('newName'),n=i.value.trim();if(!n)return;
+    const l=S.branches[modalR];if(!l.includes(n)){l.push(n);save();renderModal()}i.value='';
+  });
+  $('resetBtn').onclick=()=>confirmBox('คืนค่ารายชื่อสาขาเริ่มต้น','รีเซ็ตรายชื่อสาขาทั้งรอบเช้าและรอบบ่ายกลับเป็นค่าเริ่มต้นใช่หรือไม่?',()=>{
+    S.branches={morning:[...DEFAULT_BRANCHES.morning],afternoon:[...DEFAULT_BRANCHES.afternoon]};save();renderModal();renderAll();
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('branchOv').classList.contains('open')&&closeBranch();$('confOv').classList.remove('open')}});
+});
+</script>
+</body>
+</html>
